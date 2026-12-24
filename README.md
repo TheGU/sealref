@@ -583,8 +583,10 @@ SealRef reports only the HTTP status and the stable error code such as `APPAP004
 
 ## TLS
 
-TLS is rustls with the Mozilla root bundle compiled into the binary, so there is no OpenSSL
-dependency and no CA bundle to mount into a `scratch` image. Three variables change that.
+TLS is rustls on aws-lc-rs, with the Mozilla root bundle compiled into the binary, so there is no
+OpenSSL dependency and no CA bundle to mount into a `scratch` image. The key exchange is hybrid
+post-quantum (`X25519MLKEM768`) when the server supports it. Three variables change the trust and
+the identity.
 
 | Variable | Meaning |
 | --- | --- |

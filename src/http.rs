@@ -165,9 +165,10 @@ struct Identity {
 }
 
 fn assemble(roots: RootCerts, identity: Option<Identity>) -> Result<TlsConfig> {
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let client_cert = match identity {
         Some(identity) => {
-            validate_identity(&identity)?;
+            validate_identity(&identity, &provider)?;
             let chain: Vec<_> = identity
                 .chain
                 .iter()
@@ -180,6 +181,9 @@ fn assemble(roots: RootCerts, identity: Option<Identity>) -> Result<TlsConfig> {
     Ok(TlsConfig::builder()
         .root_certs(roots)
         .client_cert(client_cert)
+        // Named rather than left to `ureq`'s default, so the provider that validated the client key
+        // is the one that connects.
+        .unversioned_rustls_crypto_provider(provider)
         .build())
 }
 
@@ -188,21 +192,18 @@ fn assemble(roots: RootCerts, identity: Option<Identity>) -> Result<TlsConfig> {
 /// `ureq` builds its rustls configuration lazily, at the first connection, and `expect`s the
 /// client certificate to be usable. With `panic = "abort"` an unusable key would therefore end the
 /// process mid-run instead of failing as an ordinary error when the agent is built. This does the
-/// same work with the same provider selection, so passing here means `ureq`'s own build passes.
+/// same work with the provider `ureq` is given, so passing here means `ureq`'s own build passes.
 ///
 /// `ureq` cannot be given a key as bytes plus an encoding (its encoding type is not exported), so
 /// it parses the key file itself. The two parses must agree on the bytes, otherwise what was
 /// validated is not what will be used.
-fn validate_identity(identity: &Identity) -> Result<()> {
+fn validate_identity(identity: &Identity, provider: &CryptoProvider) -> Result<()> {
     if identity.ureq_key.der() != identity.key.secret_der() {
         return Err(Error::Tls(format!(
             "{CLIENT_KEY_VAR}: the key did not parse the same way twice"
         )));
     }
-    let provider = CryptoProvider::get_default()
-        .cloned()
-        .unwrap_or_else(|| Arc::new(rustls::crypto::ring::default_provider()));
-    CertifiedKey::from_der(identity.chain.clone(), identity.key.clone_key(), &provider)
+    CertifiedKey::from_der(identity.chain.clone(), identity.key.clone_key(), provider)
         .map(|_| ())
         .map_err(|e| Error::Tls(format!("{CLIENT_CERT_VAR}: {e}")))
 }
@@ -496,6 +497,19 @@ mod tests {
         let config = assemble(root_certs(None).unwrap(), None).unwrap();
         assert!(matches!(config.root_certs(), RootCerts::WebPki));
         assert!(config.client_cert().is_none());
+    }
+
+    #[test]
+    fn the_provider_is_named_and_offers_post_quantum_key_exchange_first() {
+        let config = assemble(RootCerts::WebPki, None).unwrap();
+        let provider = config
+            .unversioned_rustls_crypto_provider()
+            .as_ref()
+            .expect("ureq is told which provider to use");
+        assert_eq!(
+            provider.kx_groups[0].name(),
+            rustls::NamedGroup::X25519MLKEM768
+        );
     }
 
     #[test]
