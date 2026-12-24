@@ -38,7 +38,8 @@ Run CI locally before you push. `scripts/ci-local.sh [<commit>]` runs the Linux 
 workflows with [act](https://github.com/nektos/act) and Docker, on a fresh LF checkout of the
 commit, the way GitHub runs them on a pull request. To make every push do it, run
 `git config core.hooksPath .githooks` once in your clone: the pre-push hook then refuses a push
-whose branch fails. The Windows jobs run only on GitHub.
+whose branch fails. The Windows jobs run only on GitHub. Runs on one machine take turns: a second
+run says that it is waiting, and gives up after 30 minutes.
 
 ## What review will ask about
 
