@@ -17,6 +17,9 @@ docker build --pull --quiet --tag "$image" "$root/.github/act" >/dev/null
 work=$(mktemp -d "${TMPDIR:-/tmp}/sealref-ci.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
+# Git exports GIT_DIR to a hook when the push starts in a linked worktree, and it overrides -C.
+unset $(git rev-parse --local-env-vars)
+
 # CI checks out LF line endings on Linux, whatever this checkout uses.
 git clone --quiet --no-checkout --config core.autocrlf=false "$root" "$work/src"
 git -C "$work/src" checkout --quiet --detach "$sha"
