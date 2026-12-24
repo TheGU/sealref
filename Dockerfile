@@ -9,6 +9,9 @@ FROM rust:1.100-alpine AS build
 
 RUN apk add --no-cache musl-dev
 
+# Without this, aws-lc-sys links a copy of AWS-LC it finds installed instead of the pinned source.
+ENV AWS_LC_SYS_USE_SYSTEM=0
+
 WORKDIR /src
 
 COPY Cargo.toml Cargo.lock ./

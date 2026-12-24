@@ -10,6 +10,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # Without this, aws-lc-sys links a copy of AWS-LC it finds installed instead of the pinned source.
+  AWS_LC_SYS_USE_SYSTEM: "0"
 
 jobs:
   version:
