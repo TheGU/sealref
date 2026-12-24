@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-24
+
 ### Security
 
 - `serde_json` moves to 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
@@ -216,6 +218,7 @@ First release.
 - A `scratch` Docker image holding only the static musl binary, for `COPY --from=` into an
   application image.
 
+[0.2.7]: https://github.com/TheGU/sealref/releases/tag/v0.2.7
 [0.2.6]: https://github.com/TheGU/sealref/releases/tag/v0.2.6
 [0.2.5]: https://github.com/TheGU/sealref/releases/tag/v0.2.5
 [0.2.4]: https://github.com/TheGU/sealref/releases/tag/v0.2.4
