@@ -22,9 +22,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   UTF-8 bytes. This arrives with `http` 1.6.
 - Dependencies take their semver-compatible updates, among them `clap` 4.6.10, `getrandom` 0.4.4,
   `serde` 1.0.230, which replaces a yanked release, and `sha2` 0.11.3. On macOS, `getrandom` now
-  takes random bytes from `CCRandomGenerateBytes` instead of `getentropy`. TLS still runs on
-  `ring`: `rustls` stays at 0.23.47 and `ureq` at 3.5.2, because `rustls` 0.23.48 deprecates `ring`
-  and `ureq` 3.6 replaces it with `aws-lc-rs`.
+  takes random bytes from `CCRandomGenerateBytes` instead of `getentropy`.
+- TLS runs on `aws-lc-rs` instead of `ring`, which `rustls` has deprecated, with `ureq` 3.6.0 and
+  `rustls` 0.23.49. SealRef now offers the hybrid post-quantum key exchange `X25519MLKEM768` first,
+  so a secret read from a server that supports it stays protected if the traffic is recorded and the
+  classical half is broken later. Other servers negotiate P-384, X25519 or P-256 as before.
+- The first TLS message grows from about 220 bytes to about 1,500, which no longer fits in one
+  network packet. A server or middlebox that mishandles a split ClientHello would now fail the
+  handshake, and there is no setting to turn the post-quantum offer off.
+- P-521 server certificates and client keys, which `ring` refused, are now accepted.
+- The binary grows by about 0.8 MB, from 2.2 MB to 3.0 MB for `x86_64-unknown-linux-musl`.
 
 ## [0.2.6] - 2026-11-23
 

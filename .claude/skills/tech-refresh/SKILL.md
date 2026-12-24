@@ -111,8 +111,8 @@ Confirm in the test output that both frozen vector tests ran and passed, and tha
 reports no vulnerabilities and no warnings, or name each warning left and why.
 
 Windows: CI runs the tests on `windows-latest`. To catch Windows-only lints before CI does, lint
-the library for the GNU target. `ring`'s build script needs the MinGW C compiler for this, even
-for clippy:
+the library for the GNU target. `aws-lc-sys`'s build script needs the MinGW C compiler for this,
+even for clippy:
 
 ```bash
 apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64

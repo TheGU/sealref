@@ -56,5 +56,5 @@ The following are **out of scope**, because they are the documented boundary rat
 
 `seal:v1` is XChaCha20-Poly1305 from the `chacha20poly1305` crate, with keys from the operating
 system CSPRNG. Passphrase entries are stretched with Argon2id at m=64 MiB, t=3, p=1. TLS is rustls
-with the ring provider. There is no home-grown cryptography, and `v1` has no negotiable parameters
+with the aws-lc-rs provider. There is no home-grown cryptography, and `v1` has no negotiable parameters
 and no algorithm agility: a different construction would be a different provider name.
