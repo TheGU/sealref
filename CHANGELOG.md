@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `serde_json` moves to 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659. Released binaries carried the affected version, but not in a way the
+  advisories can reach: the first two need the `raw_value` feature, which SealRef does not enable,
+  and the third needs a map with boolean keys, which it does not parse. The update clears the
+  findings a scanner reports against 0.2.6.
+
+### Changed
+
+- A `VAULT_TOKEN` or `VAULT_NAMESPACE` holding a character outside ASCII is now refused before
+  anything is sent, and the error does not print the value. Such a value used to be sent as raw
+  UTF-8 bytes. This arrives with `http` 1.6.
+- Dependencies take their semver-compatible updates, among them `clap` 4.6.10, `getrandom` 0.4.4,
+  `serde` 1.0.230, which replaces a yanked release, and `sha2` 0.11.3. On macOS, `getrandom` now
+  takes random bytes from `CCRandomGenerateBytes` instead of `getentropy`. TLS still runs on
+  `ring`: `rustls` stays at 0.23.47 and `ureq` at 3.5.2, because `rustls` 0.23.48 deprecates `ring`
+  and `ureq` 3.6 replaces it with `aws-lc-rs`.
+
 ## [0.2.6] - 2026-11-23
 
 ### Changed
